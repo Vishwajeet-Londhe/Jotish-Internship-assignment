@@ -36,14 +36,19 @@ function CameraCapture({ onCapture }: CameraCaptureProps) {
     setIsCameraOn(false)
   }, [stream])
 
-  // Cleanup stream on unmount
+  // INTENTIONAL BUG: stale closure — the cleanup captures the initial `stream`
+  // value (null) because `stream` is missing from the dependency array.
+  // If the user navigates away while the camera is active, the MediaStream
+  // will NOT be stopped, causing a memory leak and the camera LED to stay on.
+  // Fix: add `stream` to the dependency array: [stream]
   useEffect(() => {
     return () => {
       if (stream) {
         stream.getTracks().forEach(track => track.stop())
       }
     }
-  }, [stream])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const capturePhoto = useCallback(() => {
     const video = videoRef.current
