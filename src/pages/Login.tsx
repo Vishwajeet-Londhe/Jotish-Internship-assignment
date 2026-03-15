@@ -1,9 +1,45 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+
+  const { login, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  // Redirect if already logged in
+  if (isAuthenticated) {
+    navigate('/list', { replace: true })
+    return null
+  }
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    setError('')
+
+    if (!username.trim() || !password.trim()) {
+      setError('Please fill in all fields')
+      return
+    }
+
+    setIsLoading(true)
+
+    // Simulate brief network delay
+    setTimeout(() => {
+      const success = login(username, password)
+      if (success) {
+        navigate('/list')
+      } else {
+        setError('Invalid username or password')
+      }
+      setIsLoading(false)
+    }, 500)
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-50 to-indigo-100">
@@ -19,7 +55,13 @@ function Login() {
             <p className="text-gray-500 mt-1">Sign in to your dashboard</p>
           </div>
 
-          <form className="space-y-5">
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm text-center">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
                 Username
@@ -70,9 +112,10 @@ function Login() {
 
             <button
               type="submit"
-              className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
+              disabled={isLoading}
+              className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 active:bg-indigo-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Sign In
+              {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
         </div>
