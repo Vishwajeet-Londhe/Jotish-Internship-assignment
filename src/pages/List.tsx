@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
 import { useVirtualScroll } from '../hooks/useVirtualScroll'
 
 type EmployeeRow = [string, string, string, string, string, string]
@@ -14,7 +13,6 @@ function List() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const navigate = useNavigate()
-  const { logout } = useAuth()
 
   const { visibleItems, totalHeight, onScroll, containerRef } = useVirtualScroll({
     totalItems: data.length,
@@ -47,11 +45,6 @@ function List() {
     navigate(`/details/${id}`)
   }
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
-  }
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -81,12 +74,6 @@ function List() {
             <span className="text-xs text-indigo-500 bg-indigo-50 px-2 py-1 rounded">
               Rendering {visibleItems.length} of {data.length} rows
             </span>
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 text-sm bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
-            >
-              Logout
-            </button>
           </div>
         </div>
       </header>
