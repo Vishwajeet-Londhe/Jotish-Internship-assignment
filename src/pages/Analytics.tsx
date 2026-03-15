@@ -65,6 +65,36 @@ function Analytics() {
       </header>
 
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        {/* Summary Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Total Employees</p>
+            <p className="text-2xl font-bold text-gray-800">{data.length}</p>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Cities</p>
+            <p className="text-2xl font-bold text-indigo-600">{cityData.length}</p>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Avg Salary</p>
+            <p className="text-2xl font-bold text-green-600">
+              ${data.length > 0
+                ? Math.round(
+                    data.reduce((sum, row) => sum + (parseFloat(row[5].replace(/[$,]/g, '')) || 0), 0) / data.length
+                  ).toLocaleString()
+                : '0'}
+            </p>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Highest Salary</p>
+            <p className="text-2xl font-bold text-amber-600">
+              ${data.length > 0
+                ? Math.max(...data.map(row => parseFloat(row[5].replace(/[$,]/g, '')) || 0)).toLocaleString()
+                : '0'}
+            </p>
+          </div>
+        </div>
+
         {/* Audit Image Section */}
         {auditImage && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
