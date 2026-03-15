@@ -6,6 +6,7 @@ import Login from './pages/Login'
 import List from './pages/List'
 import Details from './pages/Details'
 import Analytics from './pages/Analytics'
+import NotFound from './pages/NotFound'
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route path="/analytics" element={
             <ProtectedRoute><Analytics /></ProtectedRoute>
           } />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
