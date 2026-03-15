@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import CameraCapture from '../components/CameraCapture'
+import SignatureCanvas from '../components/SignatureCanvas'
 
 type EmployeeRow = [string, string, string, string, string, string]
 
@@ -8,6 +10,8 @@ function Details() {
   const navigate = useNavigate()
   const [employee, setEmployee] = useState<EmployeeRow | null>(null)
   const [loading, setLoading] = useState(true)
+  const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null)
+  const [mergedImage, setMergedImage] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchEmployee = async () => {
@@ -28,6 +32,22 @@ function Details() {
     }
     fetchEmployee()
   }, [id])
+
+  const handlePhotoCapture = (imageData: string) => {
+    setCapturedPhoto(imageData)
+    setMergedImage(null)
+  }
+
+  const handleMerge = (merged: string) => {
+    setMergedImage(merged)
+    // Store in sessionStorage so Analytics page can access it
+    sessionStorage.setItem(`audit_image_${id}`, merged)
+  }
+
+  const handleRetake = () => {
+    setCapturedPhoto(null)
+    setMergedImage(null)
+  }
 
   if (loading) {
     return (
@@ -66,7 +86,8 @@ function Details() {
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        {/* Employee Info Card */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-start gap-6 mb-8">
             <div className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center shrink-0">
@@ -95,12 +116,49 @@ function Details() {
               <p className="text-lg font-bold text-green-600">{employee[5]}</p>
             </div>
           </div>
+        </div>
 
-          {/* Camera and signature sections will be added next */}
-          <div className="mt-8 border-t border-gray-200 pt-8">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Identity Verification</h3>
-            <p className="text-gray-400 text-sm">Camera capture and signature overlay coming next...</p>
-          </div>
+        {/* Identity Verification Card */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">Identity Verification</h3>
+
+          {mergedImage ? (
+            <div className="space-y-4">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-green-700 text-sm">
+                Photo and signature merged successfully!
+              </div>
+              <img
+                src={mergedImage}
+                alt="Merged audit image"
+                className="max-w-lg rounded-lg border border-gray-200"
+              />
+              <div className="flex gap-3">
+                <button
+                  onClick={() => navigate(`/analytics`)}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+                >
+                  View Analytics
+                </button>
+                <button
+                  onClick={handleRetake}
+                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                >
+                  Retake Photo
+                </button>
+              </div>
+            </div>
+          ) : capturedPhoto ? (
+            <div>
+              <SignatureCanvas backgroundImage={capturedPhoto} onMerge={handleMerge} />
+            </div>
+          ) : (
+            <div>
+              <p className="text-sm text-gray-500 mb-4">
+                Capture a profile photo, then sign over it to verify identity.
+              </p>
+              <CameraCapture onCapture={handlePhotoCapture} />
+            </div>
+          )}
         </div>
       </div>
     </div>
