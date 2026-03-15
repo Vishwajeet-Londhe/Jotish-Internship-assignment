@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import CityMap from '../components/CityMap'
 
 type EmployeeRow = [string, string, string, string, string, string]
 
@@ -80,6 +81,15 @@ function Analytics() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Salary Distribution by City</h2>
           <SalaryChart data={cityData} />
+        </div>
+
+        {/* Geospatial City Map */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">Employee Locations</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Circle size represents employee count. Click markers for details.
+          </p>
+          <CityMap cities={cityData} />
         </div>
       </div>
     </div>
