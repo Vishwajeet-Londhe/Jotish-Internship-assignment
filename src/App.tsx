@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Login'
 import List from './pages/List'
 import Details from './pages/Details'
@@ -12,9 +13,15 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/list" element={<List />} />
-          <Route path="/details/:id" element={<Details />} />
-          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/list" element={
+            <ProtectedRoute><List /></ProtectedRoute>
+          } />
+          <Route path="/details/:id" element={
+            <ProtectedRoute><Details /></ProtectedRoute>
+          } />
+          <Route path="/analytics" element={
+            <ProtectedRoute><Analytics /></ProtectedRoute>
+          } />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
