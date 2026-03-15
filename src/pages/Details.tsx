@@ -148,8 +148,14 @@ function Details() {
               </div>
             </div>
           ) : capturedPhoto ? (
-            <div>
+            <div className="space-y-4">
               <SignatureCanvas backgroundImage={capturedPhoto} onMerge={handleMerge} />
+              <button
+                onClick={handleRetake}
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              >
+                Retake Photo
+              </button>
             </div>
           ) : (
             <div>

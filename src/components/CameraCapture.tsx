@@ -11,6 +11,13 @@ function CameraCapture({ onCapture }: CameraCaptureProps) {
   const [isCameraOn, setIsCameraOn] = useState(false)
   const [error, setError] = useState('')
 
+  // Attach stream to video element once both are available
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      videoRef.current.srcObject = stream
+    }
+  }, [stream, isCameraOn])
+
   const startCamera = useCallback(async () => {
     try {
       setError('')
@@ -20,9 +27,6 @@ function CameraCapture({ onCapture }: CameraCaptureProps) {
       })
       setStream(mediaStream)
       setIsCameraOn(true)
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream
-      }
     } catch {
       setError('Camera access denied. Please allow camera permissions.')
     }
