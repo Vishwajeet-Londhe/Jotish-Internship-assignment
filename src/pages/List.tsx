@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useVirtualScroll } from '../hooks/useVirtualScroll'
 
@@ -12,10 +12,21 @@ function List() {
   const [data, setData] = useState<EmployeeRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [searchTerm, setSearchTerm] = useState('')
   const navigate = useNavigate()
 
+  const filteredData = useMemo(() => {
+    if (!searchTerm.trim()) return data
+    const term = searchTerm.toLowerCase()
+    return data.filter((row) =>
+      row[0].toLowerCase().includes(term) ||
+      row[1].toLowerCase().includes(term) ||
+      row[2].toLowerCase().includes(term)
+    )
+  }, [data, searchTerm])
+
   const { visibleItems, totalHeight, onScroll, containerRef } = useVirtualScroll({
-    totalItems: data.length,
+    totalItems: filteredData.length,
     itemHeight: ROW_HEIGHT,
     containerHeight: CONTAINER_HEIGHT,
     overscan: 5,
@@ -66,19 +77,31 @@ function List() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-800">Employee List</h1>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-500">{data.length} employees</span>
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        {/* Search and stats bar */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="relative">
+            <svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search by name, position, or city..."
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none w-80"
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-gray-500">
+              {filteredData.length} of {data.length} employees
+            </span>
             <span className="text-xs text-indigo-500 bg-indigo-50 px-2 py-1 rounded">
-              Rendering {visibleItems.length} of {data.length} rows
+              Rendering {visibleItems.length} rows
             </span>
           </div>
         </div>
-      </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           {/* Sticky table header */}
           <div className="grid grid-cols-6 bg-gray-50 border-b border-gray-200">
@@ -97,7 +120,7 @@ function List() {
           >
             <div style={{ height: totalHeight, position: 'relative' }}>
               {visibleItems.map(({ index, offsetTop }) => {
-                const row = data[index]
+                const row = filteredData[index]
                 if (!row) return null
                 return (
                   <div
