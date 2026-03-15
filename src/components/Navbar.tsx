@@ -21,7 +21,7 @@ function Navbar() {
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-14">
+        <div className="flex items-center justify-between h-14 relative">
           <div className="flex items-center gap-8">
             <span className="text-lg font-bold text-indigo-600">EI Dashboard</span>
             <div className="flex items-center gap-1">
@@ -39,6 +39,9 @@ function Navbar() {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="absolute left-1/2 -translate-x-1/2">
+            <span className="text-sm font-medium text-gray-400">Made by Vishwajeet_0104</span>
           </div>
           <div className="flex items-center gap-4">
             <span className="text-sm text-gray-500">{username}</span>
